@@ -77,7 +77,7 @@ function CategoryDetail() {
         fetchItems();
     }, [id, type, sortType]);
 
-    
+
     // 이동 모달에 보여줄 내 카테고리 목록
     useEffect(() => {
         const fetchCategories = async () => {
@@ -316,8 +316,13 @@ function CategoryDetail() {
                         </div>
                         <div className="modal-section-title">
                             <span>카테고리</span>
-                            <button className="add-category-btn" type="button"><img src={plus} alt="" /></button>
-                        </div>
+                            <button
+                                className="add-category-btn"
+                                type="button"
+                                onClick={() => navigate('/storage/add')}
+                            >
+                                <img src={plus} alt="" />
+                            </button>                        </div>
                         <div className="category-scroll-list">
                             {categories.map((cat) => (
                                 <div
