@@ -39,7 +39,7 @@ const Project = () => {
   const [openMoreId, setOpenMoreId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const filterOptions = ['전체', '시작 전', '진행 중', '완료'];
+  const filterOptions = ['전체', '진행 중', '완료'];
 
   const statusToApi = {
     '시작 전': 'NOT_STARTED',
@@ -156,16 +156,6 @@ const Project = () => {
   useEffect(() => {
     fetchProjects();
   }, [statusFilter, isLoggedIn]);
-
-  // 홈의 '프로젝트 만들기'에서 넘어온 경우 생성 폼을 바로 연다.
-  // state를 비워 뒤로가기·새로고침 시 다시 열리지 않게 한다.
-  useEffect(() => {
-    if (location.state?.openCreate) {
-      setEditingProject(null);
-      setViewMode('create');
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location.state]);
 
   useEffect(() => {
     const selectedCategoryIds = categories
@@ -457,6 +447,34 @@ const Project = () => {
         ) : (
         <section className="project-grid-section">
           <div className="project-grid">
+            {/* 링크 저장(+) 버튼과 헷갈리지 않도록 프로젝트 추가는 첫 번째 카드로 노출 */}
+            <div
+              className="project-item-card create-card"
+              onClick={() => {
+                setEditingProject(null);
+                setViewMode('create');
+              }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setEditingProject(null);
+                  setViewMode('create');
+                }
+              }}
+            >
+              <div className="thumbnail-box thumb create-thumb">
+                <span className="create-plus" aria-hidden="true">+</span>
+              </div>
+              <div className="card-body">
+                <div className="title-row">
+                  <span className="card-title">프로젝트 추가하기</span>
+                </div>
+                <p className="create-desc">지금 필요한 링크만 모아보기</p>
+              </div>
+            </div>
+
             {projectList.length === 0 ? (
               null
             ) : (

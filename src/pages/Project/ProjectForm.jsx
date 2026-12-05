@@ -21,12 +21,13 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
     { categoryId: 9, categoryName: '요리' },
   ]);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [status, setStatus] = useState(null);
+  // 새 디자인: 상태는 '진행 중' / '완료' 두 가지, 생성 시 '진행 중'이 기본 선택
+  const [status, setStatus] = useState(isEdit ? null : '진행 중');
   const [isLoading, setIsLoading] = useState(false);
   
   const [showExitModal, setShowExitModal] = useState(false);
 
-  const availableStatuses = ['시작 전', '진행 중', '완료'];
+  const availableStatuses = ['진행 중', '완료'];
 
   const statusToApi = {
     '시작 전': 'NOT_STARTED',
@@ -34,14 +35,19 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
     '완료': 'COMPLETED'
   };
 
+  // '시작 전'은 더 이상 선택지에 없으므로 기존 NOT_STARTED 프로젝트는 '진행 중'으로 표시
+  // (그대로 저장하면 /status 호출로 IN_PROGRESS로 바뀐다)
   const statusFromApi = {
-    'NOT_STARTED': '시작 전',
+    'NOT_STARTED': '진행 중',
     'IN_PROGRESS': '진행 중',
     'COMPLETED': '완료'
   };
 
   const isValid = title.trim().length > 0 && selectedCategories.length > 0 && status !== null;
-  const isDirty = title.trim().length > 0 || selectedCategories.length > 0 || status !== null;
+  const isDirty =
+    title.trim().length > 0 ||
+    selectedCategories.length > 0 ||
+    (!isEdit && status !== '진행 중');
 
 
   useEffect(() => {
@@ -84,7 +90,8 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
         setSelectedCategories(projectData.categories.map(c => c.categoryId || c.id));
       }
 
-      setStatus(statusFromApi[projectData.status] || projectData.status || '진행 중');
+      const rawStatus = projectData.rawStatus || projectData.status;
+      setStatus(statusFromApi[rawStatus] || (availableStatuses.includes(rawStatus) ? rawStatus : '진행 중'));
     }
   }, [isEdit, projectData]);
 
@@ -209,7 +216,7 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
           <div className="input-box">
             <input
               type="text"
-              placeholder="프로젝트 제목 추가"
+              placeholder="프로젝트 제목 추가 (ex 오사카 맛집 모음집)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
@@ -245,7 +252,10 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
         </section>
 
         <section className="form-section status-section">
-          <label className="section-label">프로젝트 상태 설정</label>
+          <div className="section-label-group">
+            <label className="section-label">프로젝트 상태 설정</label>
+            <p className="section-desc">프로젝트 상태에 따라 추천 컨텐츠가 변경됩니다!</p>
+          </div>
           <div className="status-toggle-group">
             {availableStatuses.map((st) => {
               const isSelected = status === st;

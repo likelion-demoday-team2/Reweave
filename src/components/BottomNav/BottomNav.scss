@@ -38,27 +38,13 @@ $breakpoint: 400px;
     color: $active;
   }
 
-  // ---- 플러스 버튼 (링크 저장) ----
-  .bottom-nav-add-wrapper {
-    justify-self: center;
-    align-self: end;
-    margin-bottom: 11px; // 다른 메뉴 라벨과 baseline 맞춤
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .bottom-nav-add-label {
-    color: #C7FF99;
-    font-size: 12px;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
+  // ---- 플러스 버튼 ----
   .bottom-nav-add {
-    width: 52px;
-    height: 52px;
+    justify-self: center;
+    align-self: start;
+    margin-top: -7px; // 바 위로 튀어나오게
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     background: linear-gradient(to bottom, #7CE924, #C7FF99);
     display: flex;
@@ -67,8 +53,8 @@ $breakpoint: 400px;
     transition: transform 0.15s;
 
     .bottom-nav-add-icon {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
     }
 
     &:active {
@@ -98,24 +84,16 @@ $breakpoint: 400px;
   }
 
 
-    // 웹에서는 바 안에 들어가는 크기 (다른 라벨은 숨기지만 '링크 저장'은 유지)
-    .bottom-nav-add-wrapper {
-      align-self: center;
-      margin-bottom: 0;
-      gap: 2px;
-    }
-
-    .bottom-nav-add-label {
-      font-size: 11px;
-    }
-
+    // 웹에서는 바 안에 들어가는 크기
     .bottom-nav-add {
-      width: 44px;
-      height: 44px;
+      align-self: center;
+      margin-top: 0;
+      width: 56px;
+      height: 56px;
 
       .bottom-nav-add-icon {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
       }
     }
   }
