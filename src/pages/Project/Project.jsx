@@ -157,6 +157,16 @@ const Project = () => {
     fetchProjects();
   }, [statusFilter, isLoggedIn]);
 
+  // 홈의 '프로젝트 만들기'에서 넘어온 경우 생성 폼을 바로 연다.
+  // state를 비워 뒤로가기·새로고침 시 다시 열리지 않게 한다.
+  useEffect(() => {
+    if (location.state?.openCreate) {
+      setEditingProject(null);
+      setViewMode('create');
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state]);
+
   useEffect(() => {
     const selectedCategoryIds = categories
       .filter((cat) => cat.id !== 'all' && cat.selected)
@@ -441,7 +451,7 @@ const Project = () => {
             </button>
             <p className="empty-project-desc">
               생성된 프로젝트가 없습니다. 버튼을 클릭하여<br />
-              새 카테고리를 생성해주세요
+              새 프로젝트를 생성해주세요
             </p>
           </section>
         ) : (

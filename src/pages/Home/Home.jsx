@@ -19,6 +19,7 @@ const Home = () => {
   const [nickname, setNickname] = useState('사용자');
   const [recentLinks, setRecentLinks] = useState([]);
   const [projects, setProjects] = useState([]);
+  const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [recallCards, setRecallCards] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
 
@@ -27,6 +28,9 @@ const Home = () => {
   const openProjectDetail = (project) => {
     setSelectedProject(project);
   };
+
+  // 프로젝트 탭으로 이동하면서 생성 폼을 바로 연다 (Project.jsx에서 state.openCreate 처리)
+  const openProjectCreate = () => navigate('/project', { state: { openCreate: true } });
 
   const fetchHomeData = async () => {
     const token = localStorage.getItem('accessToken');
@@ -91,6 +95,8 @@ const Home = () => {
       setProjects(formattedProjects);
     } catch (error) {
       console.error('진행 중인 프로젝트를 불러오지 못했습니다.', error);
+    } finally {
+      setProjectsLoaded(true);
     }
   };
 
@@ -241,9 +247,27 @@ const Home = () => {
         <section className="section project-section">
           <div className="section-header">
             <h2>진행 중인 프로젝트</h2>
+            {projects.length > 0 && (
+              <button type="button" className="project-create-link" onClick={openProjectCreate}>
+                + 프로젝트 만들기
+              </button>
+            )}
           </div>
+          {projectsLoaded && projects.length === 0 ? (
+            <div className="project-empty">
+              <p className="project-empty-title">진행 중인 프로젝트가 없어요.</p>
+              <p className="project-empty-desc">
+                프로젝트를 만들어 저장한 링크를 목적별로 모아보세요.
+                <br />
+                시작 전·완료된 프로젝트는 프로젝트 탭에서 볼 수 있어요.
+              </p>
+              <button type="button" className="project-create-btn" onClick={openProjectCreate}>
+                프로젝트 만들기
+              </button>
+            </div>
+          ) : (
           <div className="project-grid">
-            {projects.length > 0 ? (
+            {projects.length > 0 && (
               projects.map((item) => (
                 <div
                   key={item.id}
@@ -264,12 +288,9 @@ const Home = () => {
                   </div>
                 </div>
               ))
-            ) : (
-              <p className="empty-message">
-                진행 중인 프로젝트가 없어요.
-              </p>
             )}
           </div>
+          )}
         </section>
 
         <section className="section recent-section">
@@ -294,6 +315,8 @@ const Home = () => {
                   </div>
                   <div className="recent-info">
                     <p className="recent-title">{item.title}</p>
+                    {/* 목록 API가 summary를 내려주면 표시 (백엔드 반영 전에는 숨김) */}
+                    {item.summary && <p className="recent-summary">{item.summary}</p>}
                     <span className="recent-tag">#{item.categoryName || '미분류'}</span>
                   </div>
                 </div>

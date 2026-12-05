@@ -34,14 +34,18 @@ function BottomNav({ onAddClick }) {
         <NavItem key={item.to} item={item} />
       ))}
 
-      {/* + 버튼 클릭 시 모달 오픈 함수 실행 */}
-      <button
-        type="button"
-        className="bottom-nav-add"
-        onClick={onAddClick}
-      >
-        <img src={addIcon} alt="링크 추가" className="bottom-nav-add-icon" />
-      </button>
+      {/* + 버튼 클릭 시 링크 저장 모달 오픈 (프로젝트 추가와 구분되도록 라벨 표시) */}
+      <div className="bottom-nav-add-wrapper">
+        <button
+          type="button"
+          className="bottom-nav-add"
+          onClick={onAddClick}
+          aria-label="링크 저장"
+        >
+          <img src={addIcon} alt="" className="bottom-nav-add-icon" />
+        </button>
+        <span className="bottom-nav-add-label">링크 저장</span>
+      </div>
 
       {right.map((item) => (
         <NavItem key={item.to} item={item} />

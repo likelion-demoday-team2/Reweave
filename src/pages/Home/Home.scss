@@ -267,8 +267,24 @@ html {
   padding: 0;
 
   .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 20px;
     margin-top: -2px;
+
+    .project-create-link {
+      flex-shrink: 0;
+      padding: 4px 0;
+      background: none;
+      border: none;
+      color: $primary-900;
+      font-family: Pretendard, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
 
     h2 {
       color: var(--Gray-7, #FBFDFB);
@@ -278,6 +294,47 @@ html {
       line-height: 150%;
       letter-spacing: -0.4px;
       margin: 0;
+    }
+  }
+
+  .project-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 18px;
+    border-radius: 10px;
+    border: 1px dashed #3A3E3A;
+    background: #232523;
+    box-sizing: border-box;
+
+    .project-empty-title {
+      margin: 0;
+      color: var(--Gray-7, #FBFDFB);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 150%;
+    }
+
+    .project-empty-desc {
+      margin: 0;
+      color: #8E8E8E;
+      font-size: 13px;
+      line-height: 150%;
+      letter-spacing: -0.26px;
+    }
+
+    .project-create-btn {
+      margin-top: 8px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: $primary-900;
+      color: #1B1C1B;
+      font-family: Pretendard, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
   }
 
@@ -445,6 +502,21 @@ html {
           letter-spacing: -0.28px;
           margin: 0 0 4px 0;
           white-space: pre-line;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .recent-summary {
+          color: #B5B8B5;
+          font-family: Pretendard, sans-serif;
+          font-size: 13px;
+          font-weight: 400;
+          line-height: 150%;
+          letter-spacing: -0.26px;
+          margin: 0 0 4px 0;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;

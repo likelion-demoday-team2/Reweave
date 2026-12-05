@@ -122,24 +122,25 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
     try {
       setIsLoading(true);
 
-      const requestBody = {
-        purposeName: title,
-        status: statusToApi[status] || 'IN_PROGRESS',
-        categoryIds: selectedCategories,
-      };
+      const apiStatus = statusToApi[status] || 'IN_PROGRESS';
+      const projectId = isEdit ? projectData.purposeGroupId || projectData.id : null;
+
+      // 수정 API(PATCH /{id})는 이름·카테고리만 받으므로 status는 생성 시에만 보낸다.
+      const requestBody = isEdit
+        ? { purposeName: title, categoryIds: selectedCategories }
+        : { purposeName: title, status: apiStatus, categoryIds: selectedCategories };
 
       const token = localStorage.getItem('accessToken');
-      const url = isEdit 
-        ? `/api/purpose-groups/${projectData.purposeGroupId || projectData.id}` 
-        : `/api/purpose-groups`;
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
+      const url = isEdit ? `/api/purpose-groups/${projectId}` : `/api/purpose-groups`;
       const method = isEdit ? 'PATCH' : 'POST';
 
       const response = await fetch(url, {
         method: method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers,
         body: JSON.stringify(requestBody),
       });
 
@@ -147,7 +148,28 @@ const ProjectForm = ({ mode = 'create', projectData = null, onClose, onSubmit })
         throw new Error('프로젝트 저장에 실패했습니다.');
       }
 
-      const result = await response.json();
+      let result = await response.json();
+
+      // 상태는 전용 API(PATCH /{id}/status)로 변경한다. 바뀐 경우에만 호출.
+      if (isEdit) {
+        const originalStatus =
+          projectData.rawStatus || statusToApi[projectData.status] || projectData.status;
+
+        if (apiStatus !== originalStatus) {
+          const statusResponse = await fetch(`/api/purpose-groups/${projectId}/status`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ status: apiStatus }),
+          });
+
+          if (statusResponse.ok) {
+            result = await statusResponse.json();
+          } else {
+            // 이름·카테고리는 이미 저장됐으므로 목록은 새로고침하고 상태 실패만 알린다.
+            alert('프로젝트 정보는 저장됐지만 상태 변경에 실패했습니다. 다시 시도해주세요.');
+          }
+        }
+      }
 
       if (onSubmit) {
         onSubmit(result.data || result);
