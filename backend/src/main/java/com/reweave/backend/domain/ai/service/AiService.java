@@ -72,9 +72,18 @@ public class AiService {
     private static final int MAX_HEADLINE_LENGTH = 30;
     private static final String DEFAULT_HEADLINE = "오늘 이 링크를 다시 읽어보세요!";
 
+    private static final List<String> HEADLINE_STYLES = List.of(
+            "궁금증을 자극하는 질문형",
+            "가볍게 응원하는 말투",
+            "지금 열어보면 좋다고 슬쩍 재촉하는 말투",
+            "프로젝트의 핵심 키워드를 살린 담백한 한 줄",
+            "친구가 말을 거는 듯한 친근한 말투",
+            "저장해 둔 자료가 도움이 될 거라는 기대를 주는 말투"
+    );
+
     private static final int ANALYSIS_TIMEOUT_SECONDS = 20;
-    private static final int MAX_ANALYSIS_CONTENT_LENGTH = 3000;
-    private static final int MAX_ANALYSIS_SUMMARY_LENGTH = 300;
+    private static final int MAX_ANALYSIS_CONTENT_LENGTH = 8000;
+    private static final int MAX_ANALYSIS_SUMMARY_LENGTH = 800;
 
     // ===================== 북마크 추천 (기존 API, 응답 형태 동일) =====================
 
@@ -249,16 +258,23 @@ public class AiService {
     // ===================== 추천문구 생성 (목적그룹 생성 후 백그라운드에서 호출) =====================
 
     public Optional<String> generateRecallHeadline(String purposeName) {
+        String style = HEADLINE_STYLES.get(ThreadLocalRandom.current().nextInt(HEADLINE_STYLES.size()));
         String prompt = String.format("""
-                당신은 사용자가 저장해 둔 링크를 다시 읽도록 유도하는 AI 큐레이터입니다.
-                
+                당신은 사용자가 저장해 둔 링크를 다시 보고 싶어지게 만드는 AI 큐레이터입니다.
+
                 프로젝트: '%s'
-                
-                이 프로젝트를 진행 중인 사용자가 오늘 저장해 둔 링크를 다시 보고 싶어지도록 하는
+                문체: %s
+
+                이 프로젝트를 진행 중인 사용자가 오늘 저장해 둔 링크를 다시 열어보고 싶어지는
                 20자 이내의 한 줄 추천 문구를 작성해 주세요.
-                특정 링크를 언급하지 말고, 프로젝트 전체에 어울리는 문구여야 합니다.
-                설명이나 따옴표 없이 문구만 출력하세요.
-                """, purposeName);
+
+                [조건]
+                - 위 문체로 쓰세요.
+                - 프로젝트 이름의 핵심 단어나 주제를 자연스럽게 반영해, 다른 프로젝트와 겹치지 않는 문구여야 합니다.
+                - "다시 읽어보세요", "확인해 보세요"처럼 뻔한 표현을 반복하지 마세요.
+                - 특정 링크를 언급하지 마세요.
+                - 설명이나 따옴표 없이 문구만 출력하세요.
+                """, purposeName, style);
 
         // 일부 모델은 추론 토큰이 maxOutputTokens에 포함되어 응답이 비어버릴 수 있어서 길이 제한은 코드에서 처리
         Map<String, Object> requestBody = Map.of(
@@ -322,22 +338,32 @@ public class AiService {
                 : content;
 
         String prompt = String.format("""
-                당신은 저장된 링크의 내용을 분석해 요약하고 알맞은 카테고리로 분류하는 AI 어시스턴트입니다.
-
-                제목: '%s'
-                내용: '%s'
-
-                사용자의 기존 카테고리 목록:
-                %s
-
-                [작업]
-                1. 위 내용을 2문장 이내의 한국어로 요약하세요.
-                2. 기존 카테고리 목록 중 이 링크와 가장 잘 맞는 카테고리가 있다면 그 ID를 고르고, 없다면 NONE을 고르세요.
-
-                [응답 형식]
-                요약: (2문장 이내 한국어 요약)
-                카테고리ID: (ID 또는 NONE)
-                """, bookmark.getTitle(), truncatedContent, categoryListText);
+            당신은 저장된 링크의 내용을 분석해 요약하고 알맞은 카테고리로 분류하는 AI 어시스턴트입니다.
+    
+            제목: '%s'
+            내용: '%s'
+    
+            사용자의 기존 카테고리 목록:
+            %s
+    
+            [작업]
+            1. 먼저 이 링크가 어떤 종류인지 파악하세요. (예: 기사·글, 모집·공고, 상품·쇼핑, 장소·맛집·여행, 레시피, 튜토리얼·강의, 영상, 커뮤니티 글)
+            2. 사용자가 링크를 다시 열지 않고도 핵심을 알 수 있도록, 4~6문장으로 정리하세요. 첫 문장은 이 링크가 무엇인지 한 줄로 쓰고, 이후에는 종류에 맞는 핵심 정보를 구체적으로 담으세요.
+               - 모집·공고: 일정, 마감일, 대상, 지원 조건, 혜택
+               - 상품·쇼핑: 가격, 주요 특징, 장단점
+               - 장소·맛집·여행: 위치, 대표 메뉴나 볼거리, 영업시간, 가격대
+               - 기사·글: 핵심 주장, 근거, 수치, 결론
+               - 레시피·튜토리얼: 준비물, 핵심 단계, 주의할 점
+               - 영상: 다루는 주제와 핵심 내용
+               위 목록에 없는 종류라면 사용자가 나중에 다시 찾을 때 가장 쓸모 있을 정보를 골라 정리하세요.
+            3. 제목을 되풀이하지 말고, 수치·고유명사·날짜처럼 구체적인 정보를 우선하세요. 광고, 메뉴, 댓글 안내처럼 본문과 무관한 내용은 제외하세요.
+            4. 내용에 없는 정보는 추측하거나 지어내지 마세요. 내용이 부족하면 확인되는 범위에서만 정리하세요.
+            5. 기존 카테고리 목록 중 이 링크와 가장 잘 맞는 카테고리가 있다면 그 ID를 고르고, 없다면 NONE을 고르세요.
+    
+            [응답 형식]
+            요약: (한국어, 줄바꿈 없이 이어진 하나의 문단)
+            카테고리ID: (ID 또는 NONE)
+        """, bookmark.getTitle(), truncatedContent, categoryListText);
 
         Map<String, Object> requestBody = Map.of(
                 "contents", List.of(
