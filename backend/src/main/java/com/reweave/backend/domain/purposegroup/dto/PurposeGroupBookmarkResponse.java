@@ -12,7 +12,8 @@ public record PurposeGroupBookmarkResponse(
         String thumbnailUrl,
         String domain,
         String categoryName,
-        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime createdDate
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime createdDate,
+        String summary
 ) {
     public static PurposeGroupBookmarkResponse from(Bookmark b) {
         return new PurposeGroupBookmarkResponse(
@@ -21,7 +22,8 @@ public record PurposeGroupBookmarkResponse(
                 b.getThumbnailUrl(),
                 UrlNormalizer.domain(b.getUrl()),
                 b.getCategory() == null ? null : b.getCategory().getCategoryName(),
-                b.getCreatedDate()
+                b.getCreatedDate(),
+                b.getSummary()
         );
     }
 }

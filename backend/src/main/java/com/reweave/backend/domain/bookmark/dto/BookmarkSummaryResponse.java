@@ -12,7 +12,8 @@ public record BookmarkSummaryResponse(
         String thumbnailUrl,
         String domain,
         String categoryName,
-        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime createdDate
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime createdDate,
+        String summary
 ) {
 
     public static BookmarkSummaryResponse from(Bookmark b) {
@@ -22,7 +23,8 @@ public record BookmarkSummaryResponse(
                 b.getThumbnailUrl(),
                 UrlNormalizer.domain(b.getUrl()),
                 b.getCategory() == null ? null : b.getCategory().getCategoryName(),
-                b.getCreatedDate()
+                b.getCreatedDate(),
+                b.getSummary()
         );
     }
 }
